@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cute To-Do ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: rgb(204, 160, 187);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.container {
+    width: 340px;
+    background: #ffffffdd;
+    backdrop-filter: blur(10px);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    animation: float 3s ease-in-out infinite;
+    position: relative;
+}
+
+
+
+h2 {
+    text-align: center;
+    margin: 0 0 14px;
+    font-weight: 600;
+    font-size: 1.55rem;
+    color: #ff5ba7;
+    animation: heartbeat 1.4s infinite ease-in-out;
+}
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+}
+
+
+.sticker {
+    font-size: 1.3rem;
+    position: absolute;
+}
+.s1 { top: -12px; left: -8px; }
+.s2 { bottom: -10px; right: -5px; }
+
+
+input {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    outline: none;
+    background:lightblue;
+    margin-bottom: 14px;
+    border: 1.5px solid transparent;
+    transition: 0.2s;
+}
+input:focus {
+    border-color: #ffb8d9;
+}
+
+
+.empty {
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 8px;
+    color: #888;
+    opacity: 0.7;
+    display: none;
+}
+
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+
+li {
+    background:pink;
+    padding: 10px 12px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 6px solid #ffb6df;
+    cursor: pointer;
+    transition: 0.2s;
+}
+li.done {
+    background: #eafeea;
+    text-decoration: line-through;
+    border-left-color: #90dfa1;
+    opacity: 0.95;
+}
+li:hover {
+    transform: scale(1.03);
+}
+
+
+.del {
+    background: red;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    padding: 4px 6px;
+    cursor: pointer;
+    color: #ff5f9e;
+    transition: 0.2s;
+}
+.del:hover {
+    background: #ffd4eb;
+}
+
+
+.confetti {
+    pointer-events: none;
+    position: fixed;
+    font-size: 20px;
+    animation: fall 1s ease forwards;
+}
+@keyframes fall {
+    from { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    to   { opacity: 0; transform: translateY(60px) rotate(80deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <span class="sticker s1">✨</span>
+    <span class="sticker s2">💗</span>
+
+    <h2>My To-Do List 💕</h2>
+
+    <input id="taskInput" placeholder="Write & press Enter ✨" />
+
+    <p id="emptyMsg" class="empty">No tasks... Let's add something ✨</p>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+const input = document.getElementById("taskInput");
+const list = document.getElementById("list");
+const emptyMsg = document.getElementById("emptyMsg");
+
+let ding = new Audio("ding.mp3");
+
+
+function playDing() {
+    ding.currentTime = 0;
+    ding.play().catch(() => {
+        let ctx = new AudioContext();
+        let osc = ctx.createOscillator();
+        osc.frequency.value = 750;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.1);
+    });
+}
+
+
+function confetti(x, y) {
+    const emojis = ["✨", "💗", "🌸", "💖", "⭐"];
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+}
+
+
+function toggleEmpty() {
+    emptyMsg.style.display = list.children.length === 0 ? "block" : "none";
+}
+toggleEmpty();
+
+
+input.addEventListener("keypress", e => {
+    if (e.key === "Enter" && input.value.trim() !== "") {
+        let li = document.createElement("li");
+        li.innerHTML = `
+          <span>${input.value}</span>
+          <button class="del">✖</button>
+        `;
+        list.appendChild(li);
+        input.value = "";
+        toggleEmpty();
+
+        li.onclick = (evt) => {
+            li.classList.toggle("done");
+            playDing();
+            confetti(evt.pageX, evt.pageY);
+        };
+
+        li.querySelector(".del").onclick = (evt) => {
+            evt.stopPropagation();
+            li.remove();
+            toggleEmpty();
+        };
+    }
+});
+</script>
+
+</body>
+</html>
